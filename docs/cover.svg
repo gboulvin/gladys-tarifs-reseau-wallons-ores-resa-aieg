@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <rect width="800" height="534" fill="#0b3d5c"/>
+  <rect y="400" width="800" height="134" fill="#082c43"/>
+  <g transform="translate(400 170)" fill="none" stroke="#f5b700" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-110 -10 L110 -10 M0 -90 V-10 M-60 -50 H60 M-30 -10 L-80 100 M30 -10 L80 100 M-55 40 H55 M-70 70 H70"/>
+  </g>
+  <circle cx="190" cy="150" r="42" fill="#f5b700"/>
+  <circle cx="210" cy="140" r="36" fill="#0b3d5c"/>
+  <text x="400" y="330" font-family="sans-serif" font-size="64" font-weight="700" fill="#ffffff" text-anchor="middle">Tarifs réseau wallons</text>
+  <text x="400" y="385" font-family="sans-serif" font-size="30" fill="#f5b700" text-anchor="middle">ORES · RESA · AIEG</text>
+  <text x="400" y="470" font-family="sans-serif" font-size="24" fill="#cfe3f0" text-anchor="middle">Heures pleines et creuses</text>
+</svg>

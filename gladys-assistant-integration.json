@@ -3,177 +3,418 @@
   "type": "device",
   "name": "Tarifs réseau wallons",
   "description": {
-    "en": "Tarifs réseau par GRD wallon (plages horaires et composantes) mis à jour à chaque décision CWaPE",
-    "fr": "Intégration Tarifs réseau wallons (ORES, RESA, AIEG) pour Gladys Assistant.",
-    "de": "Tarifs réseau wallons (ORES, RESA, AIEG)-Integration für Gladys Assistant.",
-    "es": "Integración de Tarifs réseau wallons (ORES, RESA, AIEG) para Gladys Assistant."
+    "en": "Walloon grid tariffs (ORES, RESA, AIEG): peak and off-peak periods and rates",
+    "fr": "Tarifs réseau wallons (ORES, RESA, AIEG) : plages horaires et tarifs par GRD",
+    "de": "Wallonische Netztarife (ORES, RESA, AIEG): Tarifzeiten und Preise je Netzbetreiber",
+    "es": "Tarifas de red valonas (ORES, RESA, AIEG): franjas horarias y precios por operador"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-tarifs-reseau-wallons-ores-resa-aieg:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-tarifs-reseau-wallons-ores-resa-aieg/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Pick your network operator (GRD) and your off-peak hours. Rates come from the CWaPE decisions bundled with the integration, or from the values you enter.",
+        "fr": "Choisissez votre gestionnaire de réseau (GRD) et vos heures creuses. Les tarifs viennent des décisions CWaPE intégrées, ou des valeurs que vous saisissez.",
+        "de": "Wählen Sie Ihren Netzbetreiber (VNB) und Ihre Niedertarifzeiten. Die Preise stammen aus den mitgelieferten CWaPE-Beschlüssen oder aus Ihren Eingaben.",
+        "es": "Elige tu operador de red (GRD) y tus horas valle. Las tarifas provienen de las decisiones de la CWaPE incluidas o de los valores que introduzcas."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.cwape.be/",
+          "label": {
+            "en": "CWaPE website",
+            "fr": "Site de la CWaPE",
+            "de": "Website der CWaPE",
+            "es": "Sitio de la CWaPE"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
-    },
-    {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
-      },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
+      "key": "grd",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
+      "label": {
+        "en": "Network operator (GRD)",
+        "fr": "Gestionnaire de réseau (GRD)",
+        "de": "Netzbetreiber (VNB)",
+        "es": "Operador de red (GRD)"
+      },
+      "required": true,
+      "default": "ORES",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "ORES",
+          "label": {
+            "en": "ORES",
+            "fr": "ORES",
+            "de": "ORES",
+            "es": "ORES"
+          }
+        },
+        {
+          "value": "RESA",
+          "label": {
+            "en": "RESA",
+            "fr": "RESA",
+            "de": "RESA",
+            "es": "RESA"
+          }
+        },
+        {
+          "value": "AIEG",
+          "label": {
+            "en": "AIEG",
+            "fr": "AIEG",
+            "de": "AIEG",
+            "es": "AIEG"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
+      "key": "offpeak_start",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Off-peak start (hour)",
+        "fr": "Début des heures creuses (heure)",
+        "de": "Beginn Niedertarif (Stunde)",
+        "es": "Inicio horas valle (hora)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Hour of the day (0-23, Brussels time) when off-peak begins.",
+        "fr": "Heure du jour (0-23, heure de Bruxelles) où les heures creuses commencent.",
+        "de": "Stunde (0-23, Brüsseler Zeit), zu der das Niedertarif beginnt.",
+        "es": "Hora del día (0-23, hora de Bruselas) en que empiezan las horas valle."
+      },
+      "placeholder": {
+        "en": "e.g. 22",
+        "fr": "ex. 22",
+        "de": "z. B. 22",
+        "es": "p. ej. 22"
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "min": 0,
+      "max": 23,
+      "default": 22
+    },
+    {
+      "key": "offpeak_end",
+      "type": "number",
+      "label": {
+        "en": "Off-peak end (hour)",
+        "fr": "Fin des heures creuses (heure)",
+        "de": "Ende Niedertarif (Stunde)",
+        "es": "Fin horas valle (hora)"
+      },
+      "description": {
+        "en": "Hour of the day (0-23, Brussels time) when off-peak ends.",
+        "fr": "Heure du jour (0-23, heure de Bruxelles) où les heures creuses finissent.",
+        "de": "Stunde (0-23, Brüsseler Zeit), zu der das Niedertarif endet.",
+        "es": "Hora del día (0-23, hora de Bruselas) en que terminan las horas valle."
+      },
+      "placeholder": {
+        "en": "e.g. 7",
+        "fr": "ex. 7",
+        "de": "z. B. 7",
+        "es": "p. ej. 7"
+      },
+      "required": false,
+      "min": 0,
+      "max": 23,
+      "default": 7
+    },
+    {
+      "key": "day_rate",
+      "type": "number",
+      "label": {
+        "en": "Peak rate (EUR/kWh)",
+        "fr": "Tarif heures pleines (EUR/kWh)",
+        "de": "Hochtarif (EUR/kWh)",
+        "es": "Tarifa punta (EUR/kWh)"
+      },
+      "description": {
+        "en": "Optional: overrides the bundled rate.",
+        "fr": "Facultatif : remplace le tarif intégré.",
+        "de": "Optional: ersetzt den mitgelieferten Preis.",
+        "es": "Opcional: sustituye la tarifa incluida."
+      },
+      "placeholder": {
+        "en": "e.g. 0.12",
+        "fr": "ex. 0.12",
+        "de": "z. B. 0.12",
+        "es": "p. ej. 0.12"
+      },
+      "required": false,
+      "min": 0,
+      "max": 10
+    },
+    {
+      "key": "night_rate",
+      "type": "number",
+      "label": {
+        "en": "Off-peak rate (EUR/kWh)",
+        "fr": "Tarif heures creuses (EUR/kWh)",
+        "de": "Niedertarif (EUR/kWh)",
+        "es": "Tarifa valle (EUR/kWh)"
+      },
+      "description": {
+        "en": "Optional: overrides the bundled rate.",
+        "fr": "Facultatif : remplace le tarif intégré.",
+        "de": "Optional: ersetzt den mitgelieferten Preis.",
+        "es": "Opcional: sustituye la tarifa incluida."
+      },
+      "placeholder": {
+        "en": "e.g. 0.07",
+        "fr": "ex. 0.07",
+        "de": "z. B. 0.07",
+        "es": "p. ej. 0.07"
+      },
+      "required": false,
+      "min": 0,
+      "max": 10
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "check_tariff",
+      "label": {
+        "en": "Show the current tariff",
+        "fr": "Afficher le tarif actuel",
+        "de": "Aktuellen Tarif anzeigen",
+        "es": "Mostrar la tarifa actual"
+      },
+      "timeout_seconds": 10
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "tariff_period_changed",
+      "label": {
+        "en": "Tariff period changed",
+        "fr": "Plage tarifaire changée",
+        "de": "Tarifzeit gewechselt",
+        "es": "Franja tarifaria cambiada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The grid tariff switched between peak and off-peak.",
+        "fr": "Le tarif réseau passe des heures pleines aux creuses, ou l'inverse.",
+        "de": "Der Netztarif wechselt zwischen Hoch- und Niedertarif.",
+        "es": "La tarifa de red cambia entre horas punta y valle."
       },
       "fields": [
         {
-          "key": "device",
+          "key": "period",
           "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New period",
+            "fr": "Nouvelle plage",
+            "de": "Neuer Zeitraum",
+            "es": "Nueva franja"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "peak",
+              "label": {
+                "en": "Peak",
+                "fr": "Heures pleines",
+                "de": "Hochtarif",
+                "es": "Horas punta"
+              }
+            },
+            {
+              "value": "off_peak",
+              "label": {
+                "en": "Off-peak",
+                "fr": "Heures creuses",
+                "de": "Niedertarif",
+                "es": "Horas valle"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "period",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "New period",
+            "fr": "Nouvelle plage",
+            "de": "Neuer Zeitraum",
+            "es": "Nueva franja"
+          }
+        },
+        {
+          "key": "grd",
+          "type": "string",
+          "label": {
+            "en": "Network operator",
+            "fr": "Gestionnaire de réseau",
+            "de": "Netzbetreiber",
+            "es": "Operador de red"
+          }
+        },
+        {
+          "key": "rate",
+          "type": "number",
+          "label": {
+            "en": "Rate (EUR/kWh)",
+            "fr": "Tarif (EUR/kWh)",
+            "de": "Preis (EUR/kWh)",
+            "es": "Tarifa (EUR/kWh)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "get_current_tariff",
+      "label": {
+        "en": "Get the current tariff",
+        "fr": "Lire le tarif actuel",
+        "de": "Aktuellen Tarif lesen",
+        "es": "Leer la tarifa actual"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
+      "description": {
+        "en": "Returns the current period and rate.",
+        "fr": "Renvoie la plage et le tarif actuels.",
+        "de": "Gibt Zeitraum und Preis zurück.",
+        "es": "Devuelve la franja y la tarifa actuales."
+      },
+      "timeout_seconds": 10,
       "outputs": [
         {
-          "key": "signalled",
+          "key": "grd",
+          "type": "string",
+          "label": {
+            "en": "Network operator",
+            "fr": "Gestionnaire de réseau",
+            "de": "Netzbetreiber",
+            "es": "Operador de red"
+          }
+        },
+        {
+          "key": "period",
+          "type": "string",
+          "label": {
+            "en": "Period",
+            "fr": "Plage",
+            "de": "Zeitraum",
+            "es": "Franja"
+          }
+        },
+        {
+          "key": "off_peak",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Off-peak now",
+            "fr": "Heures creuses",
+            "de": "Niedertarif aktiv",
+            "es": "Horas valle"
+          }
+        },
+        {
+          "key": "rate",
+          "type": "number",
+          "label": {
+            "en": "Rate (EUR/kWh)",
+            "fr": "Tarif (EUR/kWh)",
+            "de": "Preis (EUR/kWh)",
+            "es": "Tarifa (EUR/kWh)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_tariff",
+      "label": {
+        "en": "Refresh the tariff",
+        "fr": "Rafraîchir le tarif",
+        "de": "Tarif aktualisieren",
+        "es": "Actualizar la tarifa"
+      },
+      "description": {
+        "en": "Recomputes the tariff and updates the device.",
+        "fr": "Recalcule le tarif et met l'appareil à jour.",
+        "de": "Berechnet den Tarif neu und aktualisiert das Gerät.",
+        "es": "Recalcula la tarifa y actualiza el dispositivo."
+      },
+      "timeout_seconds": 10,
+      "outputs": [
+        {
+          "key": "grd",
+          "type": "string",
+          "label": {
+            "en": "Network operator",
+            "fr": "Gestionnaire de réseau",
+            "de": "Netzbetreiber",
+            "es": "Operador de red"
+          }
+        },
+        {
+          "key": "period",
+          "type": "string",
+          "label": {
+            "en": "Period",
+            "fr": "Plage",
+            "de": "Zeitraum",
+            "es": "Franja"
+          }
+        },
+        {
+          "key": "off_peak",
+          "type": "boolean",
+          "label": {
+            "en": "Off-peak now",
+            "fr": "Heures creuses",
+            "de": "Niedertarif aktiv",
+            "es": "Horas valle"
+          }
+        },
+        {
+          "key": "rate",
+          "type": "number",
+          "label": {
+            "en": "Rate (EUR/kWh)",
+            "fr": "Tarif (EUR/kWh)",
+            "de": "Preis (EUR/kWh)",
+            "es": "Tarifa (EUR/kWh)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "tariff_status",
+      "label": {
+        "en": "Grid tariff",
+        "fr": "Tarif réseau",
+        "de": "Netztarif",
+        "es": "Tarifa de red"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Current rate, operator and peak/off-peak period.",
+        "fr": "Tarif actuel, gestionnaire et plage pleines/creuses.",
+        "de": "Aktueller Preis, Netzbetreiber und Hoch-/Niedertarif.",
+        "es": "Tarifa actual, operador y franja punta/valle."
+      },
+      "icon": "zap",
       "action_timeout_seconds": 15
     }
-  ]
+  ],
+  "countries": ["BE"]
 }
