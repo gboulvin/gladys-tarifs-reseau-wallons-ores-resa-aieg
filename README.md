@@ -1,6 +1,6 @@
 # Tarifs réseau wallons
 
-Tarifs réseau par GRD wallon (plages horaires et composantes) mis à jour à chaque décision CWaPE
+Walloon grid tariffs (ORES, RESA, AIEG): peak and off-peak periods and rates, computed locally.
 
 _Intégration Tarifs réseau wallons (ORES, RESA, AIEG) pour Gladys Assistant._
 

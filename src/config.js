@@ -1,30 +1,27 @@
 // -----------------------------------------------------------------------------
-// Integration configuration.
-//
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// Integration configuration, filled in by the user from the manifest
+// `config_schema` and normalized here so the rest of the code never has to deal
+// with `undefined` or numbers arriving as strings from a form.
 // -----------------------------------------------------------------------------
 
-// Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
+// MUST stay consistent with the `default` values of the manifest.
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  grd: 'ORES', // 'ORES' | 'RESA' | 'AIEG'
+  offpeak_start: 22, // local hour (Europe/Brussels) at which the off-peak period begins
+  offpeak_end: 7, // local hour at which it ends
+};
+
+// Optional rate overrides (EUR/kWh) have no default: without them the bundled
+// dataset (src/data/tariffs.json) is used, and without both no rate is published.
+const optionalNumber = (value) => {
+  if (value === undefined || value === null || value === '') return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+};
+
+const hour = (value, fallback) => {
+  const number = Number(value ?? fallback);
+  return Number.isInteger(number) && number >= 0 && number <= 23 ? number : fallback;
 };
 
 /**
@@ -33,13 +30,10 @@ export const DEFAULT_CONFIG = {
  */
 export function normalizeConfig(raw = {}) {
   return {
-    ...DEFAULT_CONFIG,
-    ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    grd: ['ORES', 'RESA', 'AIEG'].includes(raw.grd) ? raw.grd : DEFAULT_CONFIG.grd,
+    offpeak_start: hour(raw.offpeak_start, DEFAULT_CONFIG.offpeak_start),
+    offpeak_end: hour(raw.offpeak_end, DEFAULT_CONFIG.offpeak_end),
+    day_rate: optionalNumber(raw.day_rate),
+    night_rate: optionalNumber(raw.night_rate),
   };
 }

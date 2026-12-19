@@ -12,6 +12,16 @@ the notes of the version's GitHub Release.
 
 ### Added
 
-- First version of the Tarifs réseau wallons integration, created from the Gladys JavaScript template.
+- First version of the Tarifs réseau wallons integration: grid tariff device per Walloon DSO (ORES, RESA, AIEG) with the current peak/off-peak period and rates, computed locally.
+- `tariff_period_changed` scene trigger, `get_current_tariff` and `refresh_tariff` scene actions, and the `tariff_status` dashboard widget.
+- English, French, German and Spanish manifest texts and documentation, and a dedicated cover image.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is at its latest version (0.16.1).
+
+### Removed
+
+- The template demo devices, weather provider and demo scene entries.
 
 [Unreleased]: https://github.com/gboulvin/gladys-tarifs-reseau-wallons-ores-resa-aieg/commits/main
