@@ -8,8 +8,8 @@
     "de": "Wallonische Netztarife (ORES, RESA, AIEG): Tarifzeiten und Preise je Netzbetreiber",
     "es": "Tarifas de red valonas (ORES, RESA, AIEG): franjas horarias y precios por operador"
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/gboulvin/gladys-tarifs-reseau-wallons-ores-resa-aieg:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-tarifs-reseau-wallons-ores-resa-aieg:1.1.0",
   "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-tarifs-reseau-wallons-ores-resa-aieg/main/cover.png",
   "categories": ["energy"],
